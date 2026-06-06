@@ -1,0 +1,49 @@
+```yaml
+name: Otomatisasi Review AI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  proses-ai:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Ambil Kode Repositori
+      uses: actions/checkout@v4
+
+    - name: Setup Python Lingkungan
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Instal Dependensi Google GenAI
+      run: |
+        pip install google-genai
+
+    - name: Jalankan Reviewer AI
+      env:
+        AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      run: |
+        python -c '
+import os, sys
+from google import genai
+
+api_key = os.environ.get("AI_API_KEY")
+if not api_key:
+    print("Error: API Key tidak ditemukan!"); sys.exit(1)
+
+client = genai.Client(api_key=api_key)
+
+print("Menghubungkan ke Gemini AI...")
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents="Halo Gemini! Konfigurasi GitHub Actions ini berhasil. Berikan satu kalimat penyemangat untuk proyek goal-muda ini!",
+)
+print("\n=== RESPON DARI AI ===")
+print(response.text)
+print("=======================\n")
+        '
